@@ -132,7 +132,7 @@ footer{margin-top:34px;color:var(--dim);font-size:12px;border-top:1px solid var(
 <div class="row">
   <div class="panel">
     <h3>Revenue against last year</h3>
-    <p class="note">Weekly takings, this year against the same week last year.</p>
+    <p class="note">Weekly takings, this year against the same week last year. Complete weeks only.</p>
     <div id="trend"></div>
     <div class="legend">
       <span><i style="background:#E8B04B"></i>This year</span>
@@ -306,16 +306,25 @@ function render(){
 /* ---------- trend ---------- */
 function drawTrend(){
   const W=680,H=250,P={l:52,r:12,t:14,b:26};
-  const idx = live;
-  const vals = idx.flatMap(i=>[D.totalRev[i], D.revPrevYear[i]||0, 35000]);
+  // Only complete weeks are plotted: a part week would read as a collapse.
+  const idx = live.filter(complete);
+  if(idx.length < 2){ document.getElementById('trend').innerHTML=''; return; }
+  const vals = idx.flatMap(i=>[D.totalRev[i]||0, D.revPrevYear[i]||0]).concat([35000]);
   const max = Math.max(...vals)*1.08;
   const x = k => P.l + (k/(idx.length-1))*(W-P.l-P.r);
   const y = v => P.t + (1 - v/max)*(H-P.t-P.b);
 
-  const path = key => idx.map((i,k)=>{
+  // Weeks with no figure break the line rather than dropping it to zero.
+  const path = key => {
+    let d='', pen=false;
+    idx.forEach((i,k)=>{
       const v = key==='ly' ? D.revPrevYear[i] : D.totalRev[i];
-      return (k?'L':'M')+x(k).toFixed(1)+' '+y(v||0).toFixed(1);
-    }).join(' ');
+      if(v==null || v===0){ pen=false; return; }
+      d += (pen?'L':'M') + x(k).toFixed(1) + ' ' + y(v).toFixed(1) + ' ';
+      pen = true;
+    });
+    return d.trim();
+  };
 
   let grid='';
   for(let g=0; g<=4; g++){
@@ -325,7 +334,7 @@ function drawTrend(){
             Math.round(v/1000)+'k</text>';
   }
   const selK = idx.indexOf(sel);
-  const marker = selK>=0 ?
+  const marker = (selK>=0 && D.totalRev[sel]) ?
     '<line x1="'+x(selK)+'" x2="'+x(selK)+'" y1="'+P.t+'" y2="'+(H-P.b)+'" stroke="#E8B04B" stroke-opacity=".35" stroke-width="1"/>'+
     '<circle cx="'+x(selK)+'" cy="'+y(D.totalRev[sel])+'" r="4" fill="#E8B04B"/>' : '';
 
