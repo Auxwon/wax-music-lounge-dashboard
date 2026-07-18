@@ -1,0 +1,33 @@
+# ============================================================================
+# Wax Music Lounge — weekly board
+# Cloudflare reads this file and builds the dashboard from the repo.
+# ============================================================================
+
+name = "wax-music-lounge-dashboard"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+
+# The dashboard page is bundled into the Worker as text.
+rules = [
+  { type = "Text", globs = ["**/*.html"], fallthrough = true }
+]
+
+# Storage for the password, the session key and the weekly figures.
+# The id is left out so the first deploy provisions it automatically; once it
+# exists, pin the id here so later deploys reuse the same storage.
+[[kv_namespaces]]
+binding = "TOKENS"
+# id = "<paste the TOKENS namespace id here after the first deploy>"
+
+# ----------------------------------------------------------------------------
+# Set in Cloudflare (Settings > Variables and Secrets), never in this file:
+#   SHEET_CSV_URL       the published link for the venue's numbers tab
+#   INGEST_TOKEN        upload code, only if the manual upload rung is used
+#   DASHBOARD_PASSCODE  optional override; normally the password is set on the
+#                       dashboard's own first screen instead
+# ----------------------------------------------------------------------------
+
+# Reads the sheet every morning at 7am Melbourne time (21:00 UTC the day before).
+[triggers]
+crons = ["0 21 * * *"]
+# EOF wrangler.toml

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wax Music Lounge — Weekly Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#141019; --panel:#1D1826; --panel2:#241E30; --line:#312942;
+  --ink:#EFE9F5; --muted:#9C90B0; --dim:#6E6383;
+  --amber:#E8B04B; --amber-dim:#7A5C22;
+  --lastyear:#6B7EA8; --good:#79C79B; --alert:#E2685F;
+  --radius:4px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 70px}
+
+/* header */
+header{display:flex;align-items:flex-end;justify-content:space-between;
+  gap:20px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}
+.brand{display:flex;align-items:baseline;gap:12px}
+.brand h1{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;
+  font-size:34px;letter-spacing:.06em;text-transform:uppercase;margin:0}
+.brand span{color:var(--dim);font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+.weekpick{text-align:right}
+.weekpick .lab{color:var(--dim);font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+.weekpick .val{font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:600;
+  letter-spacing:.03em}
+
+/* the strip */
+.strip{margin:26px 0 8px}
+.strip .caption{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.caption h2{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);
+  font-weight:600;margin:0}
+.caption .hint{font-size:11px;color:var(--dim)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:96px;
+  border-bottom:1px solid var(--line);padding-bottom:0}
+.bar{flex:1 1 0;position:relative;cursor:pointer;min-width:6px;
+  display:flex;align-items:flex-end;height:100%}
+.bar i{display:block;width:100%;background:var(--amber-dim);border-radius:1px 1px 0 0;
+  transition:background .15s}
+.bar:hover i{background:var(--amber)}
+.bar.on i{background:var(--amber)}
+.bar.empty i{background:#241E30}
+.bar.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--amber)}
+.targetline{position:relative;height:0}
+.targetline em{position:absolute;left:0;right:0;border-top:1px dashed #453B5C;display:block}
+.striplabels{display:flex;justify-content:space-between;color:var(--dim);
+  font-size:10px;letter-spacing:.1em;margin-top:7px;text-transform:uppercase}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:12px;margin-top:26px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 16px 14px;position:relative;overflow:hidden}
+.card h3{margin:0 0 10px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--muted);font-weight:600}
+.big{font-family:"Barlow Condensed",sans-serif;font-size:42px;font-weight:600;
+  line-height:.95;letter-spacing:.01em}
+.big.na{color:var(--dim);font-size:22px;font-weight:400;letter-spacing:0;
+  font-family:Inter,sans-serif}
+.sub{margin-top:10px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.sub b{font-weight:600;color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+  padding:2px 7px;border-radius:999px;letter-spacing:.02em}
+.up{background:rgba(121,199,155,.12);color:var(--good)}
+.dn{background:rgba(226,104,95,.12);color:var(--alert)}
+.flat{background:#2A2436;color:var(--muted)}
+.meter{height:3px;background:#2A2436;border-radius:2px;margin-top:12px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--amber)}
+.meter i.over{background:var(--good)}
+.meter i.under{background:var(--alert)}
+
+/* panels */
+.row{display:grid;grid-template-columns:1.55fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:820px){.row{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.panel h3{margin:0 0 4px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--muted);font-weight:600}
+.panel p.note{margin:0 0 14px;font-size:12px;color:var(--dim)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;gap:16px;font-size:11px;color:var(--muted);margin-top:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:16px;height:2px;vertical-align:middle;margin-right:6px}
+
+/* day table */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:right;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--dim);font-weight:600;padding:0 0 8px}
+th:first-child{text-align:left}
+td{padding:7px 0;border-top:1px solid #2A2436;text-align:right;
+  font-variant-numeric:tabular-nums}
+td:first-child{text-align:left;color:var(--muted)}
+tr.peak td{color:var(--amber)}
+tr.peak td:first-child{color:var(--amber)}
+
+footer{margin-top:34px;color:var(--dim);font-size:12px;border-top:1px solid var(--line);
+  padding-top:16px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <h1>Wax Music Lounge</h1>
+    <span>Weekly board</span>
+  </div>
+  <div class="weekpick">
+    <div class="lab">Week commencing</div>
+    <div class="val" id="weekLabel">—</div>
+  </div>
+</header>
+
+<section class="strip">
+  <div class="caption">
+    <h2>The year so far — revenue by week</h2>
+    <div class="hint">Click any week to read it</div>
+  </div>
+  <div class="bars" id="bars"></div>
+  <div class="striplabels"><span id="firstWeek"></span><span id="lastWeek"></span></div>
+</section>
+
+<div id="loading" class="panel" style="margin-top:26px"><h3>Loading your figures</h3><p class="note">One moment.</p></div>
+<section class="grid cards" id="cards"></section>
+
+<div class="row">
+  <div class="panel">
+    <h3>Revenue against last year</h3>
+    <p class="note">Weekly takings, this year against the same week last year.</p>
+    <div id="trend"></div>
+    <div class="legend">
+      <span><i style="background:#E8B04B"></i>This year</span>
+      <span><i style="background:#6B7EA8"></i>Last year</span>
+      <span><i style="background:#453B5C"></i>Target $35,000</span>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Selected week, day by day</h3>
+    <p class="note" id="dayNote">Bar takings and guests.</p>
+    <table>
+      <thead><tr><th>Day</th><th>Takings</th><th>Guests</th><th>Per guest</th></tr></thead>
+      <tbody id="dayRows"></tbody>
+    </table>
+  </div>
+</div>
+
+<footer>
+  <span id="stamp">Loading…</span>
+  <span><a href="#" id="sync" style="color:#E8B04B;text-decoration:none;border-bottom:1px solid #7A5C22">Check the sheet now</a> · <a href="/api/logout" style="color:#6E6383;text-decoration:none">Sign out</a></span>
+</footer>
+</div>
+
+<script>
+let D = null, META = {}, SHEET = false;
+
+const money = n => n==null ? '—' : '$' + Math.round(n).toLocaleString('en-AU');
+const num   = n => n==null ? '—' : Math.round(n).toLocaleString('en-AU');
+const dec   = (n,p=2) => n==null ? '—' : n.toFixed(p);
+const pct   = n => n==null ? '—' : (n*100).toFixed(1) + '%';
+
+const fmtWeek = iso => {
+  if(!iso) return '—';
+  const d = new Date(iso+'T00:00:00');
+  return d.toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
+};
+
+// weeks that actually have revenue recorded
+let live = [];
+function findLive(){ live=[]; D.weeks.forEach((w,i)=>{ if(w && D.totalRev[i]) live.push(i); }); }
+
+// a week is complete when every trading day has takings against it
+const days7=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const daysFilled = i => days7.filter(d=>((D.revByDay||{})[d]||[])[i]).length;
+const complete = i => daysFilled(i) >= 6;
+
+let sel = null;
+function pickWeek(){
+  const full = live.filter(complete);
+  sel = full.length ? full[full.length-1] : live[live.length-1];
+}
+
+/* ---------- the strip ---------- */
+const barsEl = document.getElementById('bars');
+function buildStrip(){
+barsEl.innerHTML='';
+const maxRev = Math.max(...live.map(i=>D.totalRev[i]||0));
+D.weeks.forEach((w,i)=>{
+  if(!w) return;
+  const v = D.totalRev[i];
+  const b = document.createElement('div');
+  b.className = 'bar' + (v?'':' empty');
+  b.title = fmtWeek(w) + (v ? ' — ' + money(v) : ' — no data yet');
+  const h = v ? Math.max(4, (v/maxRev)*100) : 3;
+  b.innerHTML = '<i style="height:'+h+'%"></i>';
+  b.dataset.i = i;
+  if(v) b.addEventListener('click',()=>{ sel = i; render(); });
+  barsEl.appendChild(b);
+});
+document.getElementById('firstWeek').textContent = fmtWeek(D.weeks[live[0]]);
+document.getElementById('lastWeek').textContent  = fmtWeek(D.weeks[live[live.length-1]]);
+}
+
+/* ---------- cards ---------- */
+function chip(actual, target, higherIsBetter=true, fmt=pct){
+  if(actual==null||target==null) return '';
+  const diff = actual - target;
+  const good = higherIsBetter ? diff>=0 : diff<=0;
+  const cls = Math.abs(diff) < 1e-9 ? 'flat' : (good?'up':'dn');
+  const arrow = diff>0?'▲':(diff<0?'▼':'—');
+  return '<span class="pill '+cls+'">'+arrow+' '+fmt(Math.abs(diff))+' vs target</span>';
+}
+
+function meter(actual,target,higherIsBetter=true){
+  if(actual==null||target==null||!target) return '';
+  const r = Math.min(actual/target,1.6);
+  const good = higherIsBetter ? actual>=target : actual<=target;
+  return '<div class="meter"><i class="'+(good?'over':'under')+'" style="width:'+(r/1.6*100)+'%"></i></div>';
+}
+
+function card(title, valueHtml, subHtml, meterHtml){
+  return '<div class="card"><h3>'+title+'</h3><div class="big">'+valueHtml+'</div>'+
+         (meterHtml||'')+'<div class="sub">'+subHtml+'</div></div>';
+}
+function cardNA(title, why){
+  return '<div class="card"><h3>'+title+'</h3><div class="big na">Not recorded</div>'+
+         '<div class="sub">'+why+'</div></div>';
+}
+
+function render(){
+  const i = sel;
+  document.getElementById('weekLabel').innerHTML = fmtWeek(D.weeks[i]) +
+    (complete(i) ? '' : ' <span style="font-size:12px;color:#E2685F;letter-spacing:.1em;'+
+      'text-transform:uppercase;font-family:Inter,sans-serif">Part week</span>');
+  barsEl.querySelectorAll('.bar').forEach(b=>b.classList.toggle('on', +b.dataset.i===i));
+
+  const rev = D.totalRev[i], tRev = D.targetRev[i] ?? 35000;
+  const ly  = D.revPrevYear[i];
+  const g   = D.guestsFull[i], tG = D.targetGuests[i];
+  const rpg = (rev && g) ? rev/g : null, tRpg = D.targetRevGuest[i];
+  const dpg = D.drinksGuest[i], tDpg = D.targetDrinksGuest[i];
+  const ent = D.entPct[i], tEnt = D.targetEntPct[i];
+  const lab = D.labour[i] || null, tLab = D.targetLabour[i];
+
+  const lyChip = (rev!=null && ly) ? (()=> {
+      const d=(rev-ly)/ly;
+      return '<span class="pill '+(d>=0?'up':'dn')+'">'+(d>=0?'▲':'▼')+' '+
+             Math.abs(d*100).toFixed(0)+'% on last year</span>';
+    })() : '';
+
+  const out = [];
+
+  out.push(card('Revenue', money(rev),
+    '<div>Target <b>'+money(tRev)+'</b> · Last year <b>'+money(ly)+'</b></div>'+
+    '<div>'+lyChip+'</div>',
+    meter(rev,tRev,true)));
+
+  out.push(card('Guests', num(g),
+    '<div>Target <b>'+num(tG)+'</b></div>'+
+    '<div>'+(g&&tG?chip(g,tG,true,n=>num(n)):'')+'</div>',
+    meter(g,tG,true)));
+
+  out.push(card('Revenue per guest', rpg?('$'+dec(rpg,2)):'—',
+    '<div>Target <b>$'+dec(tRpg,2)+'</b></div>'+
+    '<div>'+(rpg&&tRpg?chip(rpg,tRpg,true,n=>'$'+n.toFixed(2)):'')+'</div>',
+    meter(rpg,tRpg,true)));
+
+  out.push(card('Drinks per guest', dpg?dec(dpg,2):'—',
+    '<div>Target <b>'+dec(tDpg,1)+'</b></div>'+
+    '<div>'+(dpg&&tDpg?chip(dpg,tDpg,true,n=>n.toFixed(2)):'')+'</div>',
+    meter(dpg,tDpg,true)));
+
+  out.push(card('Entertainment cost', pct(ent),
+    '<div>Share of revenue, after ticket sales</div>'+
+    '<div>Target <b>'+pct(tEnt)+'</b> '+(ent!=null&&tEnt?chip(ent,tEnt,false):'')+'</div>',
+    ''));
+
+  if(lab){
+    out.push(card('Labour', pct(lab),
+      '<div>Bar staff cost as share of revenue</div>'+
+      '<div>Target <b>'+pct(tLab)+'</b> '+chip(lab,tLab,false)+'</div>',''));
+  } else {
+    out.push(cardNA('Labour','No staff cost entered for this week in the workbook.'));
+  }
+
+  const ytd = D.ytd[i], lytd = D.lytd[i];
+  out.push(card('Year to date', money(ytd),
+    '<div>Last year <b>'+money(lytd)+'</b></div>'+
+    '<div>'+((ytd&&lytd)?('<span class="pill '+(ytd>=lytd?'up':'dn')+'">'+
+      (ytd>=lytd?'▲':'▼')+' '+money(Math.abs(ytd-lytd))+' · '+
+      Math.abs((ytd-lytd)/lytd*100).toFixed(0)+'%</span>'):'')+'</div>',''));
+
+  const cash = D.cash[i];
+  out.push(card('Cash banked', money(cash), '<div>From the weekly cash report</div>',''));
+
+  document.getElementById('cards').innerHTML = out.join('');
+  drawTrend();
+  drawDays();
+}
+
+/* ---------- trend ---------- */
+function drawTrend(){
+  const W=680,H=250,P={l:52,r:12,t:14,b:26};
+  const idx = live;
+  const vals = idx.flatMap(i=>[D.totalRev[i], D.revPrevYear[i]||0, 35000]);
+  const max = Math.max(...vals)*1.08;
+  const x = k => P.l + (k/(idx.length-1))*(W-P.l-P.r);
+  const y = v => P.t + (1 - v/max)*(H-P.t-P.b);
+
+  const path = key => idx.map((i,k)=>{
+      const v = key==='ly' ? D.revPrevYear[i] : D.totalRev[i];
+      return (k?'L':'M')+x(k).toFixed(1)+' '+y(v||0).toFixed(1);
+    }).join(' ');
+
+  let grid='';
+  for(let g=0; g<=4; g++){
+    const v = max*g/4, yy=y(v);
+    grid += '<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+yy+'" y2="'+yy+'" stroke="#2A2436" stroke-width="1"/>'+
+            '<text x="'+(P.l-8)+'" y="'+(yy+4)+'" fill="#6E6383" font-size="10" text-anchor="end">$'+
+            Math.round(v/1000)+'k</text>';
+  }
+  const selK = idx.indexOf(sel);
+  const marker = selK>=0 ?
+    '<line x1="'+x(selK)+'" x2="'+x(selK)+'" y1="'+P.t+'" y2="'+(H-P.b)+'" stroke="#E8B04B" stroke-opacity=".35" stroke-width="1"/>'+
+    '<circle cx="'+x(selK)+'" cy="'+y(D.totalRev[sel])+'" r="4" fill="#E8B04B"/>' : '';
+
+  document.getElementById('trend').innerHTML =
+    '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Weekly revenue this year against last year">'+
+    grid+
+    '<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+y(35000)+'" y2="'+y(35000)+
+      '" stroke="#453B5C" stroke-width="1" stroke-dasharray="4 4"/>'+
+    '<path d="'+path('ly')+'" fill="none" stroke="#6B7EA8" stroke-width="1.6"/>'+
+    '<path d="'+path('cur')+'" fill="none" stroke="#E8B04B" stroke-width="2.2" stroke-linejoin="round"/>'+
+    marker+
+    '<text x="'+P.l+'" y="'+(H-6)+'" fill="#6E6383" font-size="10">'+fmtWeek(D.weeks[idx[0]])+'</text>'+
+    '<text x="'+(W-P.r)+'" y="'+(H-6)+'" fill="#6E6383" font-size="10" text-anchor="end">'+
+      fmtWeek(D.weeks[idx[idx.length-1]])+'</text>'+
+    '</svg>';
+}
+
+/* ---------- day table ---------- */
+function drawDays(){
+  const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const rev = D.revByDay || {}, gst = D.guestsByDay || {};
+  const vals = days.map(d => (rev[d]||[])[sel]);
+  const peak = Math.max(...vals.map(v=>v||0));
+  const rows = days.map((d,k)=>{
+    const r = vals[k], g = (gst[d]||[])[sel];
+    const per = (r&&g) ? '$'+ (r/g).toFixed(2) : '—';
+    const cls = (r && r===peak) ? ' class="peak"' : '';
+    return '<tr'+cls+'><td>'+d.slice(0,3)+'</td><td>'+(r?money(r):'—')+
+           '</td><td>'+(g?num(g):'—')+'</td><td>'+per+'</td></tr>';
+  }).join('');
+  document.getElementById('dayRows').innerHTML = rows;
+  document.getElementById('dayNote').textContent =
+    'Bar takings and guests, week commencing ' + fmtWeek(D.weeks[sel]) + '.';
+}
+
+async function fetchData(){
+  const wrap = document.getElementById('loading');
+  try{
+    const res = await fetch('/api/data',{credentials:'same-origin'});
+    if(!res.ok) throw new Error('The board could not load its figures.');
+    const payload = await res.json();
+    D = payload.data; META = payload.meta || {}; SHEET = payload.sheetConnected;
+    if(!D || !D.weeks || !D.weeks.length) throw new Error('No weeks have arrived yet.');
+    if(wrap) wrap.remove();
+    findLive(); pickWeek(); buildStrip(); render(); stampLine();
+  }catch(err){
+    if(wrap) wrap.innerHTML = '<div class="panel"><h3>Nothing to show yet</h3>'+
+      '<p class="note">'+err.message+' Once the sheet is connected, or a file is uploaded, the board fills in here.</p></div>';
+  }
+}
+
+function stampLine(){
+  const el = document.getElementById('stamp');
+  const src = META.source==='sheet' ? 'From the Google Sheet'
+            : META.source==='upload' ? 'From the file you uploaded'
+            : 'From the workbook this board was built with';
+  const when = META.lastSync
+    ? new Date(META.lastSync).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})
+    : 'not refreshed yet';
+  el.textContent = src + ' · last updated ' + when + ' · last complete week ' + fmtWeek(D.weeks[sel]);
+}
+
+document.getElementById('sync').addEventListener('click', async (ev)=>{
+  ev.preventDefault();
+  const b = ev.target; const was = b.textContent; b.textContent = 'Checking the sheet...';
+  try{
+    const r = await fetch('/api/sync',{method:'POST',credentials:'same-origin'});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.plain||'The sheet could not be read.');
+    await fetchData();
+    b.textContent = 'Up to date';
+  }catch(e){ b.textContent = e.message; }
+  setTimeout(()=>{ b.textContent = was; }, 4000);
+});
+
+fetchData();
+</script>
+</body>
+</html>
+<!-- EOF dashboard.html -->
