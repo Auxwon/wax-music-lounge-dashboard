@@ -17,7 +17,7 @@ rules = [
 # exists, pin the id here so later deploys reuse the same storage.
 [[kv_namespaces]]
 binding = "TOKENS"
-# id = "<paste the TOKENS namespace id here after the first deploy>"
+id = "b050ccb3274f4ddfa681798a34e5d3d0"
 
 # ----------------------------------------------------------------------------
 # Set in Cloudflare (Settings > Variables and Secrets), never in this file:
